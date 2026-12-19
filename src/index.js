@@ -12,7 +12,7 @@ import { createPane } from './pane.js';
 export const manifest = {
   id: 'drawing-atlas',
   name: 'Drawing Atlas',
-  version: '0.1.0',
+  version: '0.1.1',
 };
 
 const TYPE = 'atlasLink';
@@ -233,10 +233,11 @@ function setShow(kind) {
 // ---------- lifecycle ----------
 export async function activate(hostApi) {
   api = hostApi;
-  const f = api.features || {};
-  for (const need of ['ribbonTabs', 'pageAnalysis', 'annotationBatch', 'viewNavigation', 'pluginDocumentEvents']) {
-    if (!f[need]) throw new Error(`Drawing Atlas needs a newer Open PDF Studio (missing ${need})`);
-  }
+  // Check by method, not by feature flag: releases differ in what they offer.
+  const missing = ['registerAnnotationType', 'registerRibbonTab', 'getDocumentInfo', 'getPageInfo', 'readPageContent',
+    'renderPageTile', 'waitForPageAnnotations', 'getAnnotations', 'applyAnnotationBatch', 'redrawAnnotations',
+    'navigateToPage', 'onDocumentEvent'].filter((m) => typeof api[m] !== 'function');
+  if (missing.length) throw new Error(`Drawing Atlas needs a newer Open PDF Studio (missing ${missing.join(', ')})`);
 
   api.registerAnnotationType(TYPE, linkType);
 
@@ -266,9 +267,15 @@ export async function activate(hostApi) {
     ],
   });
 
-  stops.push(api.onSelectionChange((sel) => {
-    if (sel.length === 1 && sel[0].type === TYPE) follow(sel[0]);
-  }));
+  if (typeof api.onSelectionChange === 'function') {
+    stops.push(api.onSelectionChange((sel) => {
+      if (sel.length === 1 && sel[0].type === TYPE) follow(sel[0]);
+    }));
+  } else {
+    // Older releases: a listener per annotation type (null on deselect).
+    // The host removes it when the extension is unloaded.
+    api.registerSelectionListener(TYPE, (a) => { if (a) follow(a); });
+  }
   stops.push(api.onDocumentEvent('pageChanged', () => pane?.setMainPage(api.getDocumentInfo()?.currentPage ?? 1)));
   stops.push(api.onDocumentEvent('documentChanged', () => {
     mainHist.length = mainFut.length = 0;

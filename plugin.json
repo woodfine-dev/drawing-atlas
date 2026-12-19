@@ -1,7 +1,7 @@
 {
   "id": "drawing-atlas",
   "name": "Drawing Atlas",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Turns a drawing set into a linked atlas: detail callouts lead to the detail, equipment tags to their schedule row and spec notes to the spec section. A linked view beside the drawing shows where a link leads, with back/forward, a sheet index, search across all sheets and the list of sheets that refer to the one you are on.",
   "author": "Drawing Atlas contributors"
 }

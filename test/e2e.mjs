@@ -27,12 +27,16 @@ await page.evaluate(async (b64) => {
 }, pdf);
 await page.waitForTimeout(2000);
 
-const loaded = await page.evaluate(async (src) => {
-  const mod = await import(URL.createObjectURL(new Blob([src], { type: 'application/javascript' })));
+const loaded = await page.evaluate(async ({ src, legacy }) => {
+  const real = await import(URL.createObjectURL(new Blob([src], { type: 'application/javascript' })));
+  // LEGACY=1: imitate an older Open PDF Studio without onSelectionChange.
+  const mod = !legacy ? real : { ...real, activate: (api) => real.activate(new Proxy(api, {
+    get: (t, k) => (k === 'onSelectionChange' ? undefined : t[k]),
+  })) };
   const pm = await import('/js/plugins/plugin-manager.js');
   const ok = await pm.loadPlugin(mod);
   return { ok, list: pm.getLoadedPlugins().map((p) => p.id), err: pm.levenscyclus.lijst().map((e) => e.error).filter(Boolean) };
-}, code);
+}, { src: code, legacy: !!process.env.LEGACY });
 step('extension activates', loaded.ok && loaded.list.includes('drawing-atlas'), JSON.stringify(loaded.err));
 
 // The ribbon tab.

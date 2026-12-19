@@ -1,6 +1,6 @@
 {
   "name": "drawing-atlas",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Drawing Atlas extension for Open PDF Studio",
   "main": "src/index.js",
   "directories": {
