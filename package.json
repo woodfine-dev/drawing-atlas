@@ -1,0 +1,19 @@
+{
+  "name": "drawing-atlas",
+  "version": "0.1.0",
+  "description": "Drawing Atlas extension for Open PDF Studio",
+  "main": "src/index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "pdfjs-dist": "^5.7.284"
+  },
+  "type": "module"
+}
